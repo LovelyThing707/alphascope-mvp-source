@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AlphaScope — MVP Pipeline Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0b0d;
+  --bg-panel: #121418;
+  --bg-panel-alt: #16191e;
+  --border: #262a31;
+  --border-strong: #3a3f49;
+  --text: #e8e6e0;
+  --text-muted: #8a8b90;
+  --text-dim: #55585f;
+  --amber: #f5a623;
+  --amber-dim: #8a5f18;
+  --green: #4ade80;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --serif: 'Fraunces', serif;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'IBM Plex Sans JP', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at top, rgba(245, 166, 35, 0.05), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ticker {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 10px 0;
+}
+
+.ticker-track {
+  display: inline-block;
+  animation: ticker 60s linear infinite;
+  padding-left: 100%;
+}
+
+.ticker-item {
+  display: inline-block;
+  margin-right: 48px;
+  color: var(--text-muted);
+}
+
+.ticker-item .sym { color: var(--text); font-weight: 500; margin-right: 8px; }
+.ticker-item .up { color: var(--green); }
+.ticker-item .down { color: var(--red); }
+
+@keyframes ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--amber);
+  position: relative;
+  transform: rotate(45deg);
+}
+
+.brand-mark::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--amber);
+  opacity: 0.3;
+}
+
+.brand-name {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.brand-name em {
+  font-style: italic;
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.meta-line { display: block; }
+.meta-line .dot { color: var(--green); }
+
+/* HERO */
+.hero {
+  padding: 80px 0 60px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 48px;
+  align-items: end;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 20px;
+}
+
+.hero-label::before {
+  content: '※ ';
+  color: var(--text-dim);
+}
+
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(42px, 5.5vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  margin-bottom: 28px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--amber);
+}
+
+.hero p {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+.hero-aside {
+  border-left: 1px solid var(--border);
+  padding-left: 32px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hero-aside dt {
+  color: var(--text-dim);
+  margin-top: 14px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hero-aside dt:first-child { margin-top: 0; }
+.hero-aside dd { color: var(--text); }
+
+/* CONTROL */
+.control {
+  padding: 48px 0 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.control-left h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.control-left p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.run-btn {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--amber);
+  border: none;
+  padding: 16px 28px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  position: relative;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.run-btn:hover {
+  background: var(--text);
+}
+
+.run-btn:disabled {
+  background: var(--border-strong);
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+.run-btn .arrow {
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+
+.run-btn:hover:not(:disabled) .arrow {
+  transform: translateX(4px);
+}
+
+.run-btn.running .arrow {
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* PIPELINE */
+.pipeline {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 1px;
+}
+
+.stage {
+  background: var(--bg-panel);
+  padding: 24px;
+  min-height: 520px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stage-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+}
+
+.stage-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  margin-top: 2px;
+}
+
+.stage-status {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.stage.active .stage-status {
+  color: var(--amber);
+  border-color: var(--amber);
+  animation: blink 1s infinite;
+}
+
+.stage.done .stage-status {
+  color: var(--green);
+  border-color: var(--green);
+  animation: none;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.stage-body {
+  flex: 1;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* STAGE 1: INGESTION */
+.news-item {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all 0.4s ease;
+}
+
+.news-item.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.news-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-dim);
+  font-size: 10px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.news-ticker {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.news-headline {
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* STAGE 2: AI */
+.ai-terminal {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 16px;
+  height: 100%;
+  overflow-y: auto;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.ai-line {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.25s;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.ai-line.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ai-line .prompt { color: var(--amber); }
+.ai-line .sys { color: var(--text-dim); }
+.ai-line .key { color: var(--blue); }
+.ai-line .str { color: var(--green); }
+.ai-line .num { color: var(--red); }
+
+.cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  background: var(--amber);
+  vertical-align: text-bottom;
+  animation: cursor 1s infinite;
+  margin-left: 2px;
+}
+
+@keyframes cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* STAGE 3: DISCORD */
+.discord-preview {
+  background: #313338;
+  border-radius: 4px;
+  padding: 16px;
+  font-family: 'gg sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.5s;
+}
+
+.discord-preview.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.discord-bot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #f2f3f5;
+}
+
+.discord-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--amber);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.discord-name {
+  font-weight: 600;
+  color: #f2f3f5;
+}
+
+.discord-tag {
+  background: #5865f2;
+  color: white;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.discord-time {
+  color: #949ba4;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.discord-embed {
+  border-left: 4px solid var(--amber);
+  background: #2b2d31;
+  padding: 12px 14px;
+  border-radius: 0 4px 4px 0;
+  margin-top: 6px;
+  color: #dbdee1;
+}
+
+.embed-title {
+  color: #f2f3f5;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.score-pos { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+.score-neg { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+.score-neu { background: rgba(245, 166, 35, 0.15); color: var(--amber); }
+
+.embed-field {
+  margin-top: 10px;
+}
+
+.embed-field-name {
+  color: #f2f3f5;
+  font-weight: 600;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.embed-field-value {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.embed-risks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.risk-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--red);
+  font-family: var(--mono);
+}
+
+.embed-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #3f4147;
+  color: #949ba4;
+  font-size: 10.5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.disclaimer {
+  margin-top: 16px;
+  padding: 10px 12px;
+  font-size: 10px;
+  color: var(--text-dim);
+  border: 1px dashed var(--border-strong);
+  font-family: var(--mono);
+  line-height: 1.5;
+}
+
+/* ARCHITECTURE SECTION */
+.arch {
+  padding: 80px 0;
+  border-top: 1px solid var(--border);
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 14px;
+}
+
+.section-h {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 44px;
+  letter-spacing: -0.03em;
+  margin-bottom: 48px;
+  max-width: 800px;
+  line-height: 1.05;
+}
+
+.section-h em {
+  font-style: italic;
+  color: var(--amber);
+}
+
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.arch-card {
+  background: var(--bg-panel);
+  padding: 28px 24px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: background 0.2s;
+}
+
+.arch-card:hover {
+  background: var(--bg-panel-alt);
+}
+
+.arch-num {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 42px;
+  color: var(--amber);
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+
+.arch-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.arch-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.arch-tech {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* TIMELINE */
+.timeline {
+  padding: 80px 0;
+  border-top: 1px solid var(--border);
+}
+
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  position: relative;
+}
+
+.timeline-grid::before {
+  content: '';
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+
+.tl-item {
+  position: relative;
+  padding-top: 64px;
+  padding-right: 16px;
+}
+
+.tl-dot {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--amber);
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+
+.tl-day {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--amber);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.tl-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.tl-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* FOOTER */
+footer {
+  padding: 48px 0 32px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+footer a {
+  color: var(--amber);
+  text-decoration: none;
+}
+
+footer a:hover { color: var(--text); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-aside { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 24px; }
+  .pipeline { grid-template-columns: 1fr; }
+  .stage { min-height: 380px; }
+  .arch-grid { grid-template-columns: 1fr 1fr; }
+  .timeline-grid { grid-template-columns: 1fr; gap: 24px; }
+  .timeline-grid::before { display: none; }
+  .tl-item { padding-top: 0; padding-left: 28px; }
+  .tl-dot { top: 4px; left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div class="brand-name">Alpha<em>Scope</em></div>
+  </div>
+  <div class="meta">
+    <span class="meta-line"><span class="dot">●</span> PIPELINE OPERATIONAL</span>
+    <span class="meta-line" id="timeStamp">2026.04.24 / TSE</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-label">MVP Technical Demo / Not investment advice</div>
+    <h1>情報の洪水から、<br><em>α</em> を抽出する。</h1>
+    <p>
+      公開情報を収集し、LLMで要約・スコアリング・リスク抽出を行い、Discordへ即時配信する
+      情報分析パイプラインのMVPデモ。以下で実際の処理フローを確認できます。
+    </p>
+  </div>
+  <dl class="hero-aside">
+    <dt>Stack</dt><dd>Python 3.11 / FastAPI / OpenAI GPT-4o</dd>
+    <dt>Delivery</dt><dd>10 days / end-to-end</dd>
+    <dt>Infra</dt><dd>AWS EC2 t3.small / SQLite</dd>
+    <dt>Monthly Cost</dt><dd>¥3,800 (compute + LLM)</dd>
+  </dl>
+</section>
+
+<!-- CONTROL -->
+<section class="control">
+  <div class="control-left">
+    <h2>Live Pipeline</h2>
+    <p>Fetch → Analyze → Dispatch の3ステージを順に実行します。</p>
+  </div>
+  <button class="run-btn" id="runBtn" onclick="runPipeline()">
+    <span>Run Pipeline</span>
+    <span class="arrow">→</span>
+  </button>
+</section>
+
+<!-- PIPELINE -->
+<section class="pipeline">
+  <!-- STAGE 1 -->
+  <div class="stage" id="stage1">
+    <div class="stage-header">
+      <div>
+        <div class="stage-num">01 / INGESTION</div>
+        <div class="stage-title">Data Collection</div>
+      </div>
+      <div class="stage-status">IDLE</div>
+    </div>
+    <div class="stage-body" id="stage1Body">
+      <div style="color: var(--text-dim); font-size: 11px; padding: 8px 0;">
+        NewsAPI / Yahoo Finance / 適時開示<br>
+        <span style="color: var(--text-muted);">Run Pipeline を押すと取得を開始します。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="stage" id="stage2">
+    <div class="stage-header">
+      <div>
+        <div class="stage-num">02 / ANALYSIS</div>
+        <div class="stage-title">AI Processing</div>
+      </div>
+      <div class="stage-status">IDLE</div>
+    </div>
+    <div class="stage-body">
+      <div class="ai-terminal" id="aiTerminal">
+        <span style="color: var(--text-dim); font-size: 11px;">
+          # OpenAI GPT-4o · structured output<br>
+          # waiting for ingestion...
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div class="stage" id="stage3">
+    <div class="stage-header">
+      <div>
+        <div class="stage-num">03 / DISPATCH</div>
+        <div class="stage-title">Discord Delivery</div>
+      </div>
+      <div class="stage-status">IDLE</div>
+    </div>
+    <div class="stage-body" id="stage3Body">
+      <div style="color: var(--text-dim); font-size: 11px; padding: 8px 0;">
+        Embed形式で配信。<br>
+        <span style="color: var(--text-muted);">分析結果を受け取り次第投稿します。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="arch">
+  <div class="section-label">§ ARCHITECTURE</div>
+  <h2 class="section-h">
+    疎結合で組んで、<em>スケール</em> に備える。
+  </h2>
+
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div>
+        <div class="arch-num">01</div>
+        <div class="arch-title">Fetcher</div>
+        <div class="arch-desc">
+          複数のニュース・決算APIを並列取得。重複排除・正規化を行いキューに投入。銘柄追加はconfigのみで対応可能。
+        </div>
+      </div>
+      <div class="arch-tech">Python · APScheduler · httpx</div>
+    </div>
+
+    <div class="arch-card">
+      <div>
+        <div class="arch-num">02</div>
+        <div class="arch-title">Analyzer</div>
+        <div class="arch-desc">
+          提示ロジックをプロンプト化。要約・スコアリング・リスク抽出を structured output で取得。AIモデル差し替え可。
+        </div>
+      </div>
+      <div class="arch-tech">GPT-4o · JSON Schema</div>
+    </div>
+
+    <div class="arch-card">
+      <div>
+        <div class="arch-num">03</div>
+        <div class="arch-title">Notifier</div>
+        <div class="arch-desc">
+          Embed形式でDiscordへ配信。失敗時は指数バックオフでリトライ。配信先はSlack / メールへ水平拡張可。
+        </div>
+      </div>
+      <div class="arch-tech">discord.py · Webhook</div>
+    </div>
+
+    <div class="arch-card">
+      <div>
+        <div class="arch-num">04</div>
+        <div class="arch-title">Guard</div>
+        <div class="arch-desc">
+          出力バリデーション、ディスクレーマー自動付与、明らかに不自然な出力の検出・配信スキップ。ユーザー保護層。
+        </div>
+      </div>
+      <div class="arch-tech">Pydantic · Rule-based</div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline">
+  <div class="section-label">§ DELIVERY PLAN / 10 DAYS</div>
+  <h2 class="section-h">
+    動くものから、<em>始める</em>。
+  </h2>
+
+  <div class="timeline-grid">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">DAY 1–2</div>
+      <div class="tl-title">Fetcher 安定化</div>
+      <div class="tl-desc">3〜5銘柄のニュース・決算情報が毎日安定して取れる状態を最初に確立。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">DAY 3–5</div>
+      <div class="tl-title">AI Analyzer 実装</div>
+      <div class="tl-desc">提示ロジックをプロンプト化。structured outputで堅牢に受け取る。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">DAY 6–8</div>
+      <div class="tl-title">Discord Bot 構築</div>
+      <div class="tl-desc">Embed設計、定期配信、エラー通知。ユーザーに見える層を整える。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">DAY 9</div>
+      <div class="tl-title">Deploy & 運用開始</div>
+      <div class="tl-desc">AWS EC2にデプロイ。24時間の試験運用で安定性を確認。</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-day">DAY 10</div>
+      <div class="tl-title">Handoff</div>
+      <div class="tl-desc">運用マニュアル、環境変数設定、引き継ぎドキュメント一式を納品。</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2026 AlphaScope MVP Demo · Built for client evaluation</div>
+  <div>
+    <a href="https://akamedev.site/" target="_blank" rel="noopener">akamedev.site ↗</a>
+  </div>
+</footer>
+
+</div>
+
+<script>
+// ============= TICKER =============
+const tickerData = [
+  { sym: 'TYO:7203', name: 'TOYOTA', price: '3,124', chg: '+1.24%', dir: 'up' },
+  { sym: 'TYO:9984', name: 'SOFTBANK G', price: '12,850', chg: '-0.88%', dir: 'down' },
+  { sym: 'TYO:6758', name: 'SONY G', price: '18,205', chg: '+0.42%', dir: 'up' },
+  { sym: 'TYO:9983', name: 'FAST RETAIL', price: '42,110', chg: '-1.56%', dir: 'down' },
+  { sym: 'TYO:8306', name: 'MUFG', price: '1,982', chg: '+2.17%', dir: 'up' },
+  { sym: 'TYO:6861', name: 'KEYENCE', price: '68,220', chg: '+0.15%', dir: 'up' },
+  { sym: 'TYO:7974', name: 'NINTENDO', price: '9,844', chg: '-0.34%', dir: 'down' },
+  { sym: 'TYO:4502', name: 'TAKEDA', price: '4,286', chg: '+0.67%', dir: 'up' },
+];
+
+const tickerTrack = document.getElementById('tickerTrack');
+let tickerHTML = '';
+// duplicate for seamless loop
+for (let i = 0; i < 2; i++) {
+  tickerData.forEach(t => {
+    tickerHTML += `<span class="ticker-item"><span class="sym">${t.sym}</span>${t.name} · <span class="${t.dir}">${t.price} ${t.chg}</span></span>`;
+  });
+}
+tickerTrack.innerHTML = tickerHTML;
+
+// ============= TIMESTAMP =============
+function updateTimestamp() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const h = String(now.getHours()).padStart(2, '0');
+  const mi = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('timeStamp').textContent = `${y}.${m}.${d} / ${h}:${mi}:${s} JST`;
+}
+setInterval(updateTimestamp, 1000);
+updateTimestamp();
+
+// ============= PIPELINE DATA =============
+const newsItems = [
+  { ticker: '7203', source: 'Nikkei', time: '09:42', headline: 'トヨタ、北米EV生産能力を2027年までに倍増と発表。投資総額は約1兆円規模' },
+  { ticker: '6758', source: 'Reuters', time: '09:38', headline: 'ソニーG、映画部門が前年同期比18%増収。Q4業績見通しを上方修正' },
+  { ticker: '9984', source: 'Bloomberg', time: '09:31', headline: 'ソフトバンクG、Arm株の追加売却観測。含み益確定の観点から市場注視' },
+  { ticker: '6861', source: '適時開示', time: '09:15', headline: 'キーエンス、半導体製造装置向け新製品ラインナップを発表。受注拡大見込み' },
+];
+
+const aiOutput = {
+  '7203': {
+    summary: '北米EV生産倍増計画は中長期的な成長戦略として評価可能。ただし1兆円規模の投資によるキャッシュフロー圧迫と、米EV市場の減速リスクが並存。',
+    score: 72,
+    label: 'Positive',
+    risks: ['資本支出増加', '北米EV需要減速', '為替影響']
+  },
+  '6758': {
+    summary: '映画部門の好調は一過性ではなく、ストリーミング戦略とIP活用の成果。業績見通し上方修正はセンチメント改善の起点となる可能性。',
+    score: 81,
+    label: 'Positive',
+    risks: ['為替', 'ヒット作依存度']
+  },
+  '9984': {
+    summary: 'Arm株売却観測は短期的なボラティリティ要因。含み益確定は合理的判断である一方、成長ストーリーの後退と受け取られるリスクに留意。',
+    score: 48,
+    label: 'Neutral',
+    risks: ['観測報道の信頼性', '市場センチメント悪化', 'ディスカウント拡大']
+  },
+  '6861': {
+    summary: '半導体製造装置向け新製品は設備投資サイクルの追い風を受ける可能性。ただし受注規模の具体性は開示待ち。',
+    score: 68,
+    label: 'Positive',
+    risks: ['半導体サイクル', '競合激化']
+  }
+};
+
+const aiTerminalLines = [
+  '<span class="prompt">></span> <span class="sys">initializing openai client...</span>',
+  '<span class="prompt">></span> <span class="sys">model:</span> <span class="str">"gpt-4o-2024-11-20"</span>',
+  '<span class="prompt">></span> <span class="sys">response_format:</span> <span class="str">"json_schema"</span>',
+  '',
+  '<span class="sys"># processing 4 articles...</span>',
+  '',
+  '<span class="sys">[7203]</span> analyzing sentiment...',
+  '  <span class="key">score:</span> <span class="num">72</span> · <span class="key">label:</span> <span class="str">"Positive"</span>',
+  '  <span class="key">risks:</span> [<span class="str">"資本支出増加"</span>, <span class="str">"北米EV需要減速"</span>, ...]',
+  '',
+  '<span class="sys">[6758]</span> analyzing sentiment...',
+  '  <span class="key">score:</span> <span class="num">81</span> · <span class="key">label:</span> <span class="str">"Positive"</span>',
+  '  <span class="key">risks:</span> [<span class="str">"為替"</span>, <span class="str">"ヒット作依存度"</span>]',
+  '',
+  '<span class="sys">[9984]</span> analyzing sentiment...',
+  '  <span class="key">score:</span> <span class="num">48</span> · <span class="key">label:</span> <span class="str">"Neutral"</span>',
+  '  <span class="key">risks:</span> [<span class="str">"観測報道の信頼性"</span>, ...]',
+  '',
+  '<span class="sys">[6861]</span> analyzing sentiment...',
+  '  <span class="key">score:</span> <span class="num">68</span> · <span class="key">label:</span> <span class="str">"Positive"</span>',
+  '',
+  '<span class="sys"># validation passed · 4/4 ready for dispatch</span>',
+  '<span class="prompt">></span> <span class="str">✓ done</span>'
+];
+
+const tickerNames = {
+  '7203': 'トヨタ自動車',
+  '6758': 'ソニーグループ',
+  '9984': 'ソフトバンクG',
+  '6861': 'キーエンス'
+};
+
+// ============= PIPELINE RUNNER =============
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function runPipeline() {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.classList.add('running');
+  btn.querySelector('span:first-child').textContent = 'Running...';
+
+  // Reset stages
+  ['stage1', 'stage2', 'stage3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active', 'done');
+    el.querySelector('.stage-status').textContent = 'IDLE';
+  });
+  document.getElementById('stage1Body').innerHTML = '';
+  document.getElementById('aiTerminal').innerHTML = '';
+  document.getElementById('stage3Body').innerHTML = '';
+
+  // ===== STAGE 1: INGESTION =====
+  const s1 = document.getElementById('stage1');
+  s1.classList.add('active');
+  s1.querySelector('.stage-status').textContent = 'FETCHING';
+
+  const s1Body = document.getElementById('stage1Body');
+  for (let i = 0; i < newsItems.length; i++) {
+    const item = newsItems[i];
+    const div = document.createElement('div');
+    div.className = 'news-item';
+    div.innerHTML = `
+      <div class="news-meta">
+        <span><span class="news-ticker">TYO:${item.ticker}</span> · ${item.source}</span>
+        <span>${item.time}</span>
+      </div>
+      <div class="news-headline">${item.headline}</div>
+    `;
+    s1Body.appendChild(div);
+    await sleep(50);
+    div.classList.add('show');
+    await sleep(450);
+  }
+
+  await sleep(300);
+  s1.classList.remove('active');
+  s1.classList.add('done');
+  s1.querySelector('.stage-status').textContent = '✓ 4 ARTICLES';
+
+  // ===== STAGE 2: AI =====
+  const s2 = document.getElementById('stage2');
+  s2.classList.add('active');
+  s2.querySelector('.stage-status').textContent = 'ANALYZING';
+
+  const terminal = document.getElementById('aiTerminal');
+  for (let i = 0; i < aiTerminalLines.length; i++) {
+    const span = document.createElement('span');
+    span.className = 'ai-line';
+    span.innerHTML = aiTerminalLines[i] || '&nbsp;';
+    span.innerHTML += '<br>';
+    terminal.appendChild(span);
+    await sleep(40);
+    span.classList.add('show');
+    terminal.scrollTop = terminal.scrollHeight;
+    await sleep(aiTerminalLines[i].includes('analyzing') ? 380 : 120);
+  }
+
+  await sleep(300);
+  s2.classList.remove('active');
+  s2.classList.add('done');
+  s2.querySelector('.stage-status').textContent = '✓ SCORED';
+
+  // ===== STAGE 3: DISCORD =====
+  const s3 = document.getElementById('stage3');
+  s3.classList.add('active');
+  s3.querySelector('.stage-status').textContent = 'POSTING';
+
+  const s3Body = document.getElementById('stage3Body');
+  const timeNow = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+
+  // Build discord post with all analyses
+  const tickers = Object.keys(aiOutput);
+  for (const t of tickers) {
+    const data = aiOutput[t];
+    const scoreClass = data.label === 'Positive' ? 'score-pos' : data.label === 'Negative' ? 'score-neg' : 'score-neu';
+    const preview = document.createElement('div');
+    preview.className = 'discord-preview';
+    preview.innerHTML = `
+      <div class="discord-bot">
+        <div class="discord-avatar">α</div>
+        <span class="discord-name">AlphaScope</span>
+        <span class="discord-tag">BOT</span>
+        <span class="discord-time">本日 ${timeNow}</span>
+      </div>
+      <div class="discord-embed">
+        <div class="embed-title">
+          ${tickerNames[t]} <span style="color:#949ba4;font-weight:400;font-size:12px;">(${t})</span>
+          <span class="score-badge ${scoreClass}">● ${data.score} / ${data.label}</span>
+        </div>
+        <div class="embed-field">
+          <div class="embed-field-name">Summary</div>
+          <div class="embed-field-value">${data.summary}</div>
+        </div>
+        <div class="embed-field">
+          <div class="embed-field-name">Risk Factors</div>
+          <div class="embed-risks">
+            ${data.risks.map(r => `<span class="risk-tag">${r}</span>`).join('')}
+          </div>
+        </div>
+        <div class="embed-footer">
+          <span>AlphaScope · gpt-4o</span>
+          <span>${timeNow} JST</span>
+        </div>
+      </div>
+    `;
+    s3Body.appendChild(preview);
+    await sleep(100);
+    preview.classList.add('show');
+    await sleep(500);
+  }
+
+  // Disclaimer
+  const dis = document.createElement('div');
+  dis.className = 'disclaimer';
+  dis.innerHTML = '※ 本情報は投資助言ではなく情報提供を目的としています。<br>最終的な投資判断はご自身の責任でお願いいたします。';
+  s3Body.appendChild(dis);
+
+  await sleep(300);
+  s3.classList.remove('active');
+  s3.classList.add('done');
+  s3.querySelector('.stage-status').textContent = '✓ DELIVERED';
+
+  // Reset button
+  btn.disabled = false;
+  btn.classList.remove('running');
+  btn.querySelector('span:first-child').textContent = 'Run Again';
+}
+</script>
+
+</body>
+</html>
